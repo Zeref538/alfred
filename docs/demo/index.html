@@ -8,7 +8,7 @@
 <meta property="og:image:height" content="316">
 <meta property="og:image:alt" content="Alfred's screen showing a plan waiting for approval">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Alfred — a local AI butler with a safety gate">
+<meta property="og:title" content="Alfred: a local AI butler with a safety gate">
 <meta property="og:description" content="Click-through demo: every plan passes one deterministic validator and a consent tier before it touches the PC.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zeref538.github.io/alfred/demo/">
@@ -28,14 +28,18 @@
    --blu:#4fd6ff; --blu-dim:#2b7f9e;
    --gold:#ffc65c; --gold-dim:#8a6a2a;
    --red:#ff5a6e;
-   --ink:#04070e; --panel:rgba(8,13,24,.86);
+   --ink:#04070e; --panel:rgba(10,16,30,.55);
    --vio-glow:rgba(143,123,255,.35); --blu-glow:rgba(79,214,255,.42);
    --line:rgba(79,214,255,.18);
+   --edge:rgba(170,215,255,.14);
+   --lift:0 1px 0 rgba(255,255,255,.06) inset, 0 18px 40px rgba(2,6,18,.55);
+   --r:14px;
  }
  * { box-sizing:border-box; margin:0; }
  body { background:
         radial-gradient(1100px 620px at 18% -12%, #16183a 0%, transparent 60%),
         radial-gradient(950px 580px at 86% 4%, #06304a 0%, transparent 60%),
+        radial-gradient(760px 520px at 50% 108%, #1a1140 0%, transparent 62%),
         var(--ink);
         color:var(--blu); font:14px Consolas, 'Cascadia Mono', monospace;
         min-height:100vh; display:flex; flex-direction:column; align-items:center;
@@ -45,27 +49,32 @@
         linear-gradient(rgba(79,214,255,.035) 1px, transparent 1px) 0 0/100% 46px,
         linear-gradient(90deg, rgba(79,214,255,.028) 1px, transparent 1px) 0 0/46px 100%; }
 
- #banner { max-width:760px; width:100%; margin:0 auto 1rem; text-align:center;
-        font-size:.68rem; letter-spacing:.08em; color:var(--gold);
-        border:1px solid rgba(255,198,92,.35); background:rgba(255,198,92,.06);
-        padding:.55rem .8rem; }
+ #banner { max-width:760px; width:100%; margin:0 auto 1.1rem; text-align:center;
+        font-size:.68rem; letter-spacing:.08em; color:var(--gold); line-height:1.7;
+        border:1px solid rgba(255,198,92,.3); background:rgba(255,198,92,.07);
+        border-radius:var(--r); padding:.6rem .9rem; }
  #banner a { color:var(--blu); }
 
- #room { display:flex; gap:2rem; align-items:stretch;
-        width:100%; justify-content:space-between; }
- .side { width:250px; flex:none; display:flex; flex-direction:column; gap:.8rem;
-        justify-content:center; }
+ #room { display:grid; gap:1rem; align-items:start; width:100%; max-width:1280px;
+        grid-template-columns:238px minmax(0,1fr) 238px; }
+ .side { display:flex; flex-direction:column; gap:1rem; }
 
- .card { position:relative; padding:.9rem 1rem;
-        border:1px solid var(--line); background:var(--panel);
-        box-shadow:0 0 26px rgba(160,107,255,.07); }
+ .card { position:relative; padding:.95rem 1.05rem; border-radius:var(--r);
+        border:1px solid var(--edge); background:var(--panel);
+        box-shadow:var(--lift); overflow:hidden; }
  .card::before { content:""; position:absolute; left:0; top:0; width:2px; height:100%;
         background:linear-gradient(180deg, var(--blu), transparent); }
+ @supports (backdrop-filter: blur(2px)) {
+   .card, #glass, #themeBtn { backdrop-filter:blur(16px) saturate(150%);
+        -webkit-backdrop-filter:blur(16px) saturate(150%); }
+ }
  .card .name { font-size:.68rem; letter-spacing:.22em; text-transform:uppercase;
         color:var(--vio-dim); }
  .card .value { font-size:1.75rem; letter-spacing:.02em; color:var(--blu);
         font-variant-numeric:tabular-nums; margin:.2rem 0 .3rem;
         text-shadow:0 0 12px var(--blu-glow); transition:color .3s; }
+ .card .value.idle { font-size:.82rem; letter-spacing:.14em; text-transform:uppercase;
+        color:var(--vio-dim); text-shadow:none; }
  .card .note { font-size:.68rem; letter-spacing:.06em; color:var(--vio-dim); }
  .track { height:7px; background:rgba(160,107,255,.10);
         border:1px solid rgba(160,107,255,.16); overflow:hidden; position:relative; }
@@ -84,11 +93,17 @@
  .rows b.off { color:var(--vio-dim); }
  .rows b.live { color:var(--gold); text-shadow:0 0 8px rgba(255,198,92,.5); }
 
- #stage { flex:1; min-width:0; position:relative; padding:.4rem .6rem 1rem;
-        display:flex; flex-direction:column; }
+ #stage { min-width:0; position:relative; padding:1.4rem 1.4rem 1.1rem;
+        display:flex; flex-direction:column; border-radius:var(--r);
+        border:1px solid var(--edge); background:var(--panel);
+        box-shadow:var(--lift); }
+ @supports (backdrop-filter: blur(2px)) {
+   #stage { backdrop-filter:blur(18px) saturate(150%);
+        -webkit-backdrop-filter:blur(18px) saturate(150%); }
+ }
 
  header { display:flex; width:100%; align-items:center; gap:.9rem; justify-content:center;
-      margin-bottom:2.4rem; }
+      margin-bottom:.9rem; }
  #reactor { width:44px; height:44px; border-radius:50%; position:relative; flex:none;
         background:radial-gradient(circle, #fff 0%, #cfe9ff 14%, var(--blu) 42%,
                    rgba(8,44,66,.92) 72%);
@@ -121,7 +136,7 @@
  #who.listening .me { color:var(--gold); text-shadow:0 0 12px rgba(255,198,92,.6); }
  #who.speaking .him { color:var(--blu); text-shadow:0 0 12px var(--blu-glow); }
 
- #wave { display:block; width:100%; height:440px; }
+ #wave { display:block; width:100%; height:240px; }
  #sub { min-height:3rem; text-align:center; font-size:1.4rem; line-height:1.45;
       color:#f0f8ff; text-shadow:0 0 18px var(--blu-glow); padding:0 1rem;
       transition:opacity .3s; }
@@ -130,10 +145,11 @@
       text-transform:uppercase; color:var(--vio-dim); margin-top:.5rem; }
 
  #ask { display:flex; gap:.5rem; margin-top:.9rem; }
- #ask input { flex:1; background:#0a0714; border:1px solid var(--line);
-      color:var(--blu); font:inherit; padding:.55rem .7rem; }
- #ask button { border:1px solid var(--line); background:rgba(79,214,255,.05);
-      color:var(--vio-dim); font:inherit; padding:.55rem 1.1rem; cursor:not-allowed;
+ #ask input { flex:1; background:rgba(6,10,22,.6); border:1px solid var(--edge);
+      border-radius:10px; color:var(--blu); font:inherit; padding:.6rem .8rem; }
+ #ask button { border:1px solid var(--edge); background:rgba(79,214,255,.06);
+      border-radius:10px;
+      color:var(--vio-dim); font:inherit; padding:.6rem 1.1rem; cursor:not-allowed;
       text-transform:uppercase; letter-spacing:.18em; font-size:.68rem; }
  #tryBox { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center;
       margin-top:.6rem; }
@@ -144,9 +160,13 @@
       border-radius:10px; cursor:pointer; transition:border-color .2s, box-shadow .2s; }
  .try:hover { border-color:var(--gold); box-shadow:0 0 14px rgba(255,198,92,.25); }
 
- #feed { margin-top:.9rem; max-height:150px; overflow-y:auto; font-size:11.5px;
+ #feed { margin-top:.9rem; min-height:92px; max-height:170px; overflow-y:auto;
+      font-size:11.5px; border:1px solid var(--edge); border-radius:12px;
+      background:rgba(4,8,18,.42); padding:.7rem .8rem;
       line-height:1.65; color:var(--vio-soft); white-space:pre-wrap;
-      scrollbar-color:var(--vio-dim) transparent; padding-right:.3rem; }
+      scrollbar-color:var(--vio-dim) transparent; }
+ #feed:empty::before { content:"the transcript appears here once you pick one";
+      color:var(--vio-dim); letter-spacing:.06em; }
  #feed .me { color:#dff3ff; }
  #feed .act { color:var(--gold); }
 
@@ -160,11 +180,20 @@
       transition:box-shadow .15s, background .15s, color .15s; }
  #cta:hover { background:rgba(160,107,255,.10); box-shadow:0 0 16px var(--vio-glow); }
 
- @media (max-width:1120px) { #room { flex-wrap:wrap; }
-      .side { width:calc(50% - .75rem); order:2; }
-      #stage { order:1; flex:1 0 100%; } }
- #themeBtn { position:fixed; top:.8rem; right:.8rem; z-index:5; width:36px; height:36px;
-      border:1px solid var(--line); background:var(--panel); color:var(--vio-soft);
+ .card { transition:transform .25s cubic-bezier(.22,1,.36,1), border-color .25s; }
+ .card:hover { transform:translateY(-3px); border-color:rgba(170,215,255,.28); }
+ @media (prefers-reduced-motion: reduce) {
+   .card { transition:none } .card:hover { transform:none }
+   #reactor, #reactor::before { animation:none }
+ }
+
+ @media (max-width:1120px) {
+      #room { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #stage { grid-column:1 / -1; order:-1; } }
+ @media (max-width:620px) { #room { grid-template-columns:1fr; } }
+ #themeBtn { position:fixed; top:.8rem; right:.8rem; z-index:5; width:40px; height:40px;
+      border:1px solid var(--edge); border-radius:12px; background:var(--panel);
+      color:var(--vio-soft); box-shadow:var(--lift);
       font:16px/1 system-ui, sans-serif; cursor:pointer; }
  @media (max-width:600px) { #banner { margin-top:2.6rem; } } /* room for the theme button */
  #themeBtn:focus-visible, .try:focus-visible, #cta:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
@@ -174,19 +203,26 @@
    --vio:#6d28d9; --vio-soft:#6d28d9; --vio-dim:#57534e;
    --blu:#1c1917; --blu-dim:#57534e;
    --gold:#92400e; --gold-dim:#57534e; --red:#b91c1c;
-   --ink:#f5f5f4; --panel:#ffffff;
+   --ink:#f5f5f4; --panel:rgba(255,255,255,.74);
    --vio-glow:transparent; --blu-glow:transparent;
-   --line:#e7e5e4;
+   --line:#e7e5e4; --edge:rgba(28,25,23,.10);
+   --lift:0 1px 0 rgba(255,255,255,.9) inset, 0 14px 30px rgba(28,25,23,.08);
    color-scheme:light;
  }
- [data-theme="light"] body { background:var(--ink); color:#1c1917; }
+ [data-theme="light"] body { color:#1c1917; background:
+        radial-gradient(1000px 560px at 16% -10%, #ede9fe 0%, transparent 62%),
+        radial-gradient(900px 520px at 88% 2%, #e0f2fe 0%, transparent 62%),
+        var(--ink); }
+ [data-theme="light"] .card:hover { border-color:rgba(109,40,217,.35); }
+ [data-theme="light"] #ask input { background:rgba(255,255,255,.9); }
+ [data-theme="light"] #feed { background:rgba(255,255,255,.6); }
  [data-theme="light"] body::after {
         background:
         linear-gradient(rgba(28,25,23,.035) 1px, transparent 1px) 0 0/100% 46px,
         linear-gradient(90deg, rgba(28,25,23,.03) 1px, transparent 1px) 0 0/46px 100%; }
  [data-theme="light"] #banner { border-color:#e7e5e4; background:#fafaf9; }
  [data-theme="light"] #banner a { color:#6d28d9; }
- [data-theme="light"] .card { box-shadow:none; }
+ [data-theme="light"] .card { box-shadow:var(--lift); }
  [data-theme="light"] .card::before { background:#6d28d9; }
  [data-theme="light"] .track { background:#fafaf9; border-color:#e7e5e4; }
  [data-theme="light"] .fill { background:#6d28d9; box-shadow:none; }
@@ -219,7 +255,7 @@
 
 <button id="themeBtn" type="button" aria-label="Switch to light theme">◐</button>
 
-<div id="banner">This is a scripted walkthrough, not a live connection — Alfred
+<div id="banner">This is a scripted walkthrough, not a live connection. Alfred
  runs locally on Windows and needs real OS access (mic, keyboard, system
  volume) that a public web page can never have.
  <a href="https://github.com/Zeref538/alfred">See the real thing on GitHub →</a></div>
@@ -227,16 +263,16 @@
 <div id="room">
  <div class="side">
   <div class="card" id="cCpu"><div class="name">processor</div>
-   <div class="value">—</div><div class="track"><div class="fill"></div></div>
+   <div class="value idle">not read yet</div><div class="track"><div class="fill"></div></div>
    <div class="note" id="nCpu">&nbsp;</div></div>
   <div class="card" id="cGpu"><div class="name">graphics</div>
-   <div class="value">—</div><div class="track"><div class="fill"></div></div>
+   <div class="value idle">not read yet</div><div class="track"><div class="fill"></div></div>
    <div class="note">all engines</div></div>
   <div class="card" id="cRam"><div class="name">memory</div>
-   <div class="value">—</div><div class="track"><div class="fill"></div></div>
+   <div class="value idle">not read yet</div><div class="track"><div class="fill"></div></div>
    <div class="note" id="nRam">&nbsp;</div></div>
   <div class="card" id="cDisk"><div class="name">storage</div>
-   <div class="value">—</div><div class="track"><div class="fill"></div></div>
+   <div class="value idle">not read yet</div><div class="track"><div class="fill"></div></div>
    <div class="note" id="nDisk">&nbsp;</div></div>
  </div>
 
@@ -260,7 +296,7 @@
   <div id="who"><span class="me">you</span><span class="him">alfred</span></div>
   <canvas id="wave"></canvas>
   <div id="sub">At your service, sir. Click something below to see what he'd do.</div>
-  <div id="hint2">click a "most used" example — nothing runs until you choose one</div>
+  <div id="hint2">click a "most used" example: nothing runs until you choose one</div>
 
   <div id="ask">
    <input id="askInput" aria-label="Type a command for Alfred (off in the demo)" placeholder="or type him something, sir…" disabled>
@@ -512,6 +548,26 @@ const SCRIPT = [
   { ask: "system check",
     doctor: true, reply: "All well, sir." },
 ];
+// The four side gauges stay unread until "system check" runs, then they show
+// the same numbers the check itself printed. Nothing is invented here.
+const GAUGES = [
+  ["cCpu", 34, "34%", "across all cores"],
+  ["cGpu", 12, "12%", "all engines"],
+  ["cRam", 70, "11.2 / 15.9 GiB", "70% used"],
+  ["cDisk", 80.5, "383 / 476 GiB", "80.5% used"],
+];
+function showGauges(){
+  for (const [id, pct, value, note] of GAUGES){
+    const card = document.getElementById(id);
+    if (!card) continue;
+    const v = card.querySelector(".value");
+    v.textContent = value; v.classList.remove("idle");
+    card.querySelector(".fill").style.transform = "scaleX(" + (pct / 100) + ")";
+    const n = card.querySelector(".note");
+    if (n) n.textContent = note;
+    card.classList.toggle("warm", pct >= 75);
+  }
+}
 const DOCTOR_LINES = [
   "OK  running instance: http://127.0.0.1:51789",
   "OK  cpu: 34% busy", "OK  gpu: 12% busy",
@@ -548,7 +604,7 @@ function speak(text){
   if (src) new Audio(src).play().catch(() => {});
 }
 
-// nothing plays until you click a chip — no autoplay loop running the show
+// nothing plays until you click a chip: no autoplay loop running the show
 // for you. One turn at a time; a chip click while one is already playing
 // does nothing until it finishes.
 let busy = false;
@@ -565,6 +621,7 @@ async function playTurn(i){
   await wait(700);
   if (step.doctor){
     for (const line of DOCTOR_LINES){ say(line); await wait(160); }
+    showGauges();
   } else {
     say("He would:");
     for (const p of step.plan) say("  - " + p);
